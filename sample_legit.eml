@@ -1,0 +1,6 @@
+From: "Amazon" <no-reply@amazon.in>
+Subject: Your order has shipped
+Authentication-Results: mx.example.com; spf=pass; dkim=pass; dmarc=pass
+Content-Type: text/plain; charset="utf-8"
+
+Hi, your order has shipped. Track it at https://www.amazon.in/orders

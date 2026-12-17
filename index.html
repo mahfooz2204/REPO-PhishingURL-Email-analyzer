@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard India</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --low: #3fb950;
+      --medium: #d29922;
+      --high: #f85149;
+      --radius: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; }
+    header p  { font-size: 0.82rem; color: var(--muted); margin-top: 1px; }
+
+    /* ── Layout ── */
+    main {
+      max-width: 860px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.15s, border-color 0.15s;
+      margin-bottom: -1px;
+    }
+    .tab-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    /* ── Inputs ── */
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: "SF Mono", "Consolas", monospace;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      resize: vertical;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 180px; }
+
+    /* ── Button ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 10px 22px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+    .btn.loading .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Result ── */
+    #result-url, #result-email { margin-top: 4px; }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .result-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .result-meta { font-size: 0.85rem; color: var(--muted); word-break: break-all; }
+    .result-meta strong { color: var(--text); }
+
+    .badge {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 6px 18px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge.LOW    { background: rgba(63,185,80,.15); color: var(--low);    border: 1px solid rgba(63,185,80,.4); }
+    .badge.MEDIUM { background: rgba(210,153,34,.15); color: var(--medium); border: 1px solid rgba(210,153,34,.4); }
+    .badge.HIGH   { background: rgba(248,81,73,.15); color: var(--high);   border: 1px solid rgba(248,81,73,.4); }
+
+    /* Score bar */
+    .score-bar-wrap { padding: 16px 24px; border-bottom: 1px solid var(--border); }
+    .score-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .score-track { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+    .score-fill  { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+    .score-fill.LOW    { background: var(--low); }
+    .score-fill.MEDIUM { background: var(--medium); }
+    .score-fill.HIGH   { background: var(--high); }
+
+    /* Reasons */
+    .reasons { padding: 16px 24px; }
+    .reasons h3 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+    .reason-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .reason-item:last-child { border-bottom: none; }
+    .reason-pts {
+      flex-shrink: 0;
+      width: 42px;
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--high);
+    }
+    .reason-pts.low-pts { color: var(--muted); }
+
+    /* Links table */
+    .links-section { padding: 0 24px 20px; }
+    .links-section h3 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+    .link-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .link-row:last-child { border-bottom: none; }
+    .link-badge {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .link-badge.LOW    { background: rgba(63,185,80,.2);  color: var(--low); }
+    .link-badge.MEDIUM { background: rgba(210,153,34,.2); color: var(--medium); }
+    .link-badge.HIGH   { background: rgba(248,81,73,.2);  color: var(--high); }
+    .link-url { word-break: break-all; color: var(--muted); }
+
+    /* Clean */
+    .clean-msg { padding: 24px; text-align: center; color: var(--low); font-weight: 600; font-size: 0.95rem; }
+
+    /* Error */
+    .error-msg {
+      background: rgba(248,81,73,.1);
+      border: 1px solid rgba(248,81,73,.4);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      color: var(--high);
+      font-size: 0.88rem;
+    }
+
+    /* ── Info pills ── */
+    .info-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pill span { color: var(--text); font-weight: 600; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- file:// guard — only shown when page is opened directly, not via the server -->
+<div id="file-warning" style="display:none;background:#b91c1c;color:#fff;padding:14px 20px;font-size:0.9rem;text-align:center;font-weight:600;">
+  ⚠️ You are opening this file directly in a browser. That won't work — the analyzer needs its Python server.<br>
+  <span style="font-weight:400">Run <code style="background:rgba(0,0,0,.3);padding:2px 8px;border-radius:4px;">run_web.bat</code> (Windows) or <code style="background:rgba(0,0,0,.3);padding:2px 8px;border-radius:4px;">bash run_web.sh</code> (Mac/Linux), then open
+  <a href="http://127.0.0.1:8000" style="color:#fca5a5;text-decoration:underline">http://127.0.0.1:8000</a> in your browser.</span>
+</div>
+
+<header>
+  <div class="logo-icon">🛡️</div>
+  <div>
+    <h1>PhishGuard India</h1>
+    <p>Explainable phishing URL &amp; email analyzer — Indian bank / UPI / payment-brand focus</p>
+  </div>
+</header>
+
+<main>
+
+  <div class="info-grid">
+    <div class="pill">Score 0–100</div>
+    <div class="pill">LOW <span>&lt;25</span></div>
+    <div class="pill">MEDIUM <span>25–54</span></div>
+    <div class="pill">HIGH <span>55+</span></div>
+    <div class="pill">Covers <span>SBI · HDFC · ICICI · Paytm · PhonePe · BHIM · IRCTC + more</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="url">🔗 URL Checker</button>
+    <button class="tab-btn"       data-tab="email">📧 Email Checker</button>
+  </div>
+
+  <!-- URL Tab -->
+  <div class="tab-panel active" id="tab-url">
+    <div class="card">
+      <h2>Analyze a URL</h2>
+      <label for="url-input">Enter a URL to check</label>
+      <input type="text" id="url-input"
+             placeholder="e.g. http://sbi-secure-login.xyz/verify?acct=1"
+             autocomplete="off" spellcheck="false" />
+      <button class="btn" id="btn-url">
+        <span class="spinner"></span>
+        Analyze URL
+      </button>
+    </div>
+    <div id="result-url"></div>
+  </div>
+
+  <!-- Email Tab -->
+  <div class="tab-panel" id="tab-email">
+    <div class="card">
+      <h2>Analyze an Email</h2>
+      <label for="email-input">Paste the full raw email source (with headers)</label>
+      <textarea id="email-input"
+                placeholder="From: &quot;SBI Bank&quot; &lt;noreply@sbi-alert.xyz&gt;&#10;Subject: Urgent: KYC Update Required&#10;&#10;Dear Customer, your account will be suspended..."></textarea>
+      <button class="btn" id="btn-email">
+        <span class="spinner"></span>
+        Analyze Email
+      </button>
+    </div>
+    <div id="result-email"></div>
+  </div>
+
+</main>
+
+<footer>
+  Heuristic tool — a LOW score does not guarantee safety. Use as one layer of defence only.
+</footer>
+
+<script>
+  // ── file:// guard ─────────────────────────────────────────────────────────
+  if (location.protocol === 'file:') {
+    document.getElementById('file-warning').style.display = 'block';
+  }
+
+  // ── Tabs ──────────────────────────────────────────────────────────────────
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ── Render result ─────────────────────────────────────────────────────────
+  function renderResult(rep, container) {
+    const level = rep.level;
+    let html = `<div class="result-card">`;
+
+    // Header
+    html += `<div class="result-header">
+      <div class="result-meta">`;
+    if (rep.url)     html += `<div><strong>URL:</strong> ${esc(rep.url)}</div>`;
+    if (rep.subject) html += `<div><strong>Subject:</strong> ${esc(rep.subject)}</div>`;
+    if (rep.from)    html += `<div><strong>From:</strong> ${esc(rep.from)}</div>`;
+    if (rep.registered_domain) html += `<div><strong>Registered domain:</strong> ${esc(rep.registered_domain)}</div>`;
+    html += `</div>
+      <div class="badge ${level}">${rep.score}/100 — ${level}</div>
+    </div>`;
+
+    // Score bar  (data-score used by JS to animate after paint)
+    html += `<div class="score-bar-wrap">
+      <div class="score-label"><span>Phishing Risk Score</span><span>${rep.score} / 100</span></div>
+      <div class="score-track">
+        <div class="score-fill ${level}" style="width:0%" data-score="${rep.score}"></div>
+      </div>
+    </div>`;
+
+    // Reasons
+    html += `<div class="reasons"><h3>Indicators</h3>`;
+    if (!rep.reasons || rep.reasons.length === 0) {
+      html += `<div class="clean-msg">✅ No suspicious indicators found</div>`;
+    } else {
+      rep.reasons.forEach(item => {
+        const lowCls = item.points < 10 ? ' low-pts' : '';
+        html += `<div class="reason-item">
+          <div class="reason-pts${lowCls}">+${item.points}</div>
+          <div>${esc(item.reason)}</div>
+        </div>`;
+      });
+    }
+    html += `</div>`;
+
+    // Links
+    if (rep.links_found && rep.links_found.length > 0) {
+      html += `<div class="links-section"><h3>Links found in email</h3>`;
+      rep.links_found.forEach(lnk => {
+        html += `<div class="link-row">
+          <span class="link-badge ${lnk.level}">${lnk.level} ${lnk.score}</span>
+          <span class="link-url">${esc(lnk.url)}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+    container.innerHTML = html;
+    // Animate score bar after the browser has painted at width:0%
+    requestAnimationFrame(() => {
+      const fill = container.querySelector('.score-fill');
+      if (fill) fill.style.width = fill.dataset.score + '%';
+    });
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+      .replace(/'/g,'&#39;');
+  }
+
+  function showError(msg, container) {
+    container.innerHTML = `<div class="error-msg">⚠️ ${esc(msg)}</div>`;
+  }
+
+  function setLoading(btn, on) {
+    btn.disabled = on;
+    btn.classList.toggle('loading', on);
+  }
+
+  // ── URL Analyze ───────────────────────────────────────────────────────────
+  document.getElementById('btn-url').addEventListener('click', async () => {
+    const input = document.getElementById('url-input').value.trim();
+    const container = document.getElementById('result-url');
+    const btn = document.getElementById('btn-url');
+    if (!input) { showError('Please enter a URL.', container); return; }
+
+    setLoading(btn, true);
+    container.innerHTML = '';
+    try {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'url', value: input })
+      });
+      const data = await res.json();
+      if (data.error) showError(data.error, container);
+      else renderResult(data, container);
+    } catch (e) {
+      const hint = location.protocol === 'file:'
+        ? 'You opened this page directly as a file. Run run_web.bat (Windows) or bash run_web.sh (Mac/Linux), then visit http://127.0.0.1:8000'
+        : 'Could not reach the server. Make sure phishguard.py is running (run_web.bat / run_web.sh).';
+      showError(hint, container);
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+
+  document.getElementById('url-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btn-url').click();
+  });
+
+  // ── Email Analyze ─────────────────────────────────────────────────────────
+  document.getElementById('btn-email').addEventListener('click', async () => {
+    const input = document.getElementById('email-input').value.trim();
+    const container = document.getElementById('result-email');
+    const btn = document.getElementById('btn-email');
+    if (!input) { showError('Please paste email content.', container); return; }
+
+    setLoading(btn, true);
+    container.innerHTML = '';
+    try {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'email', value: input })
+      });
+      const data = await res.json();
+      if (data.error) showError(data.error, container);
+      else renderResult(data, container);
+    } catch (e) {
+      const hint = location.protocol === 'file:'
+        ? 'You opened this page directly as a file. Run run_web.bat (Windows) or bash run_web.sh (Mac/Linux), then visit http://127.0.0.1:8000'
+        : 'Could not reach the server. Make sure phishguard.py is running (run_web.bat / run_web.sh).';
+      showError(hint, container);
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+</script>
+</body>
+</html>

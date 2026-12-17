@@ -1,0 +1,12 @@
+From: "SBI Security Team" <alerts@sbi-secure-kyc.xyz>
+Reply-To: support@gmail-help.top
+Subject: URGENT: Your account will be blocked - KYC update required
+Authentication-Results: mx.example.com; spf=fail; dkim=none; dmarc=fail
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>Dear customer, your account has been suspended. Verify now within 24 hours.
+Enter your password and OTP to continue.</p>
+<a href="http://sbi-secure-kyc.xyz/login?redirect=http://evil.example/steal">www.onlinesbi.sbi</a>
+</body></html>

@@ -1,0 +1,2 @@
+# PhishGuard India uses only the Python standard library (Python 3.10+).
+# No packages need to be installed.
